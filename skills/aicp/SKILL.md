@@ -37,13 +37,14 @@ Follow the repository's AICP version and checker. Use one canonical `@aicp` reco
 
 ## Mandatory indicators
 
-AICP 0.4.0 requires exactly one `@development`, `@entropy`, `@coupling`,
+AICP 0.5.0 requires exactly one `@development`, `@entropy`, `@coupling`,
 `@deployment`, and `@modularity` alongside the canonical `@aicp`. Read the
 [indicator reference](references/indicators.md) when initializing, migrating,
 reviewing, validating, or updating indicator records. It defines required
-fields, formulas, measurement inputs, and update triggers. Use the share of
-recent production commits crossing module boundaries in `@development`. Record an
-`evidence` field on each entry. For required measurements that cannot be
+fields, formulas, measurement inputs, and update triggers. Audit test
+scenarios against the construct validity criteria in the reference when
+filling `@development.test_construct_validity_share`. Record an `evidence`
+field on each entry. For required measurements that cannot be
 established or do not apply, use `unknown` or `na` and explain each in
 `reason`. Verify evidence and recalculate affected values when their inputs
 change.

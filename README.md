@@ -103,7 +103,7 @@ AICP describes a project as a set of semantic records.
 Record excerpt:
 
 ```aicp
-@aicp v=semver:0.4.0 id=store-platform kind=webapp summary="ecommerce platform with catalog checkout and admin"
+@aicp v=semver:0.5.0 id=store-platform kind=webapp summary="ecommerce platform with catalog checkout and admin"
 
 @mod catalog kind=core owns=[products,categories,prices] entry=[services/api/src/catalog] risk=[data-loss,performance] test=[services/api/tests/catalog]
 
@@ -150,10 +150,10 @@ Each line is a semantic record. The directive at the beginning defines the recor
 
 ```text
 @aicp       manifest identity
-@development  cross-module changes and test coverage
+@development  cross-module changes, test coverage, and test construct validity
 @entropy      change and module size distributions
 @coupling     module dependencies and cycles
-@deployment   runtime and release topology
+@deployment   runtime topology, release units, and CI/CD coverage
 @modularity   source partition and module boundaries
 @stack      technical stack
 @cmd        operational command
@@ -551,7 +551,7 @@ A severe invariant without evidence is weak. A critical invariant should point t
 
 ## Required Indicator Records
 
-AICP 0.4.0 requires exactly one `@aicp` and one of each of
+AICP 0.5.0 requires exactly one `@aicp` and one of each of
 `@development`, `@entropy`, `@coupling`, `@deployment`, and `@modularity`.
 This requirement applies in all validation modes. Each indicator record
 requires all of its fields and evidence. Use `unknown` for insufficient
@@ -559,20 +559,23 @@ evidence and `na` for inapplicable measurements, with an explicit reason.
 
 The [indicator schema and measurement rules](skills/aicp/references/indicators.md)
 define the fields, types, ranges, formulas, and evidence. To migrate an older
-manifest, add the five records, update `@aicp.v` to 0.4.0, and run
+manifest, add the five records, update `@aicp.v` to 0.5.0, and run
 `python checker.py AICP.aicp`. The checker enforces the schema for every input
-manifest, including manifests that still declare older versions.
+manifest, including manifests that still declare older versions. For a 0.4.0
+manifest that already has the five records, add `ci_cd_unit_share` to
+`@deployment` and `test_construct_validity_share` to `@development`, with
+evidence for both.
 
 ## Minimal Example
 
 A small repository can start with a single `AICP.aicp` file:
 
 ```aicp
-@aicp v=0.4.0 id=my-project kind=webapp summary="small web application"
-@development as_of=2026-05-25 cross_module_change_share_30d=unknown line_coverage=unknown evidence="Illustrative project snapshot" reason="Cross-module change history and coverage report are unavailable"
+@aicp v=0.5.0 id=my-project kind=webapp summary="small web application"
+@development as_of=2026-05-25 cross_module_change_share_30d=unknown line_coverage=unknown test_construct_validity_share=unknown evidence="Illustrative project snapshot" reason="Change history, coverage report, and test construct audit are unavailable"
 @entropy change_entropy_30d=unknown module_size_entropy=unknown evidence="Illustrative project snapshot" reason="Path touches and module line counts are unavailable"
 @coupling module_edges=unknown module_density=unknown cyclic_module_share=unknown max_fan_out=unknown evidence="Illustrative project snapshot" reason="Module dependency graph is unavailable"
-@deployment runtime_components=unknown deployable_units=unknown independent_unit_share=unknown cross_process_component_share=unknown evidence="Illustrative project snapshot" reason="Runtime, release, and interaction evidence is unavailable"
+@deployment runtime_components=unknown deployable_units=unknown independent_unit_share=unknown cross_process_component_share=unknown ci_cd_unit_share=unknown evidence="Illustrative project snapshot" reason="Runtime, release, interaction, and CI/CD evidence is unavailable"
 @modularity modules=unknown largest_module_share=unknown boundary_crossing_share=unknown evidence="Illustrative project snapshot" reason="Source partition, line counts, and file dependency graph are unavailable"
 
 @stack lang=[ts] runtime=[node,postgres,docker]
@@ -903,11 +906,11 @@ Reference everything else.
 ## Larger Example
 
 ```aicp
-@aicp v=semver:0.4.0 id=realtextil-ecommerce kind=webapp summary="ecommerce replacing institutional portfolio" updated_at=datetime:2026-05-25T10:30:00-03:00
-@development as_of=2026-05-25 cross_module_change_share_30d=unknown line_coverage=unknown evidence="Illustrative project snapshot" reason="Cross-module change history and coverage report are unavailable"
+@aicp v=semver:0.5.0 id=realtextil-ecommerce kind=webapp summary="ecommerce replacing institutional portfolio" updated_at=datetime:2026-05-25T10:30:00-03:00
+@development as_of=2026-05-25 cross_module_change_share_30d=unknown line_coverage=unknown test_construct_validity_share=unknown evidence="Illustrative project snapshot" reason="Change history, coverage report, and test construct audit are unavailable"
 @entropy change_entropy_30d=unknown module_size_entropy=unknown evidence="Illustrative project snapshot" reason="Path touches and module line counts are unavailable"
 @coupling module_edges=unknown module_density=unknown cyclic_module_share=unknown max_fan_out=unknown evidence="Illustrative project snapshot" reason="Module dependency graph is unavailable"
-@deployment runtime_components=unknown deployable_units=unknown independent_unit_share=unknown cross_process_component_share=unknown evidence="Illustrative project snapshot" reason="Runtime, release, and interaction evidence is unavailable"
+@deployment runtime_components=unknown deployable_units=unknown independent_unit_share=unknown cross_process_component_share=unknown ci_cd_unit_share=unknown evidence="Illustrative project snapshot" reason="Runtime, release, interaction, and CI/CD evidence is unavailable"
 @modularity modules=unknown largest_module_share=unknown boundary_crossing_share=unknown evidence="Illustrative project snapshot" reason="Source partition, line counts, and file dependency graph are unavailable"
 
 @stack lang=[ts,js] runtime=[node,postgres,redis,docker] infra=[docker-compose,nginx] package=[package.json] lock=[pnpm-lock.yaml]

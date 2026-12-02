@@ -18,7 +18,7 @@ TYPE_NAMES = {
 INDICATOR_FIELDS = {
     "development": {
         "as_of": "date", "cross_module_change_share_30d": "ratio",
-        "line_coverage": "ratio",
+        "line_coverage": "ratio", "test_construct_validity_share": "ratio",
     },
     "entropy": {"change_entropy_30d": "ratio", "module_size_entropy": "ratio"},
     "coupling": {
@@ -28,6 +28,7 @@ INDICATOR_FIELDS = {
     "deployment": {
         "runtime_components": "int", "deployable_units": "int",
         "independent_unit_share": "ratio", "cross_process_component_share": "ratio",
+        "ci_cd_unit_share": "ratio",
     },
     "modularity": {
         "modules": "int", "largest_module_share": "ratio",

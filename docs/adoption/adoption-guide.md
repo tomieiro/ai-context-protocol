@@ -323,16 +323,16 @@ Represent these with `@avoid`.
 
 ## 6. Minimum useful `AICP.aicp`
 
-A minimal AICP 0.4.0 manifest includes five indicator records alongside its
+A minimal AICP 0.5.0 manifest includes five indicator records alongside its
 header. Use the [indicator schema and measurement rules](../../skills/aicp/references/indicators.md)
 to populate all required fields and verify the evidence.
 
 ```text
-@aicp v=0.4.0 id=my-project kind=webapp summary="short project summary"
-@development as_of=2026-05-25 cross_module_change_share_30d=unknown line_coverage=unknown evidence="Illustrative project snapshot" reason="Cross-module change history and coverage report are unavailable"
+@aicp v=0.5.0 id=my-project kind=webapp summary="short project summary"
+@development as_of=2026-05-25 cross_module_change_share_30d=unknown line_coverage=unknown test_construct_validity_share=unknown evidence="Illustrative project snapshot" reason="Change history, coverage report, and test construct audit are unavailable"
 @entropy change_entropy_30d=unknown module_size_entropy=unknown evidence="Illustrative project snapshot" reason="Path touches and module line counts are unavailable"
 @coupling module_edges=unknown module_density=unknown cyclic_module_share=unknown max_fan_out=unknown evidence="Illustrative project snapshot" reason="Module dependency graph is unavailable"
-@deployment runtime_components=unknown deployable_units=unknown independent_unit_share=unknown cross_process_component_share=unknown evidence="Illustrative project snapshot" reason="Runtime, release, and interaction evidence is unavailable"
+@deployment runtime_components=unknown deployable_units=unknown independent_unit_share=unknown cross_process_component_share=unknown ci_cd_unit_share=unknown evidence="Illustrative project snapshot" reason="Runtime, release, interaction, and CI/CD evidence is unavailable"
 @modularity modules=unknown largest_module_share=unknown boundary_crossing_share=unknown evidence="Illustrative project snapshot" reason="Source partition, line counts, and file dependency graph are unavailable"
 @stack lang=[ts] runtime=[node] package=[package.json]
 
@@ -362,7 +362,7 @@ Small and correct beats large and fictional.
 Defines the manifest identity.
 
 ```text
-@aicp v=0.4.0 id=my-project kind=webapp summary="short project summary"
+@aicp v=0.5.0 id=my-project kind=webapp summary="short project summary"
 ```
 
 Required fields:
