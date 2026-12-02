@@ -1,0 +1,11 @@
+@aicp v=0.3.0 id=ai-context-protocol kind=specification summary="AICP and ACS protocol documentation with a Python manifest checker"
+@stack lang=[python,markdown] runtime=[python] package=[]
+@cmd check "python checker.py AICP.aicp"
+@agent read=[@aicp,@stack,@mod,@surface,@contract,@flow,@inv,@resolver,@task] verify=true update_on_arch_change=true mode=guided
+@avoid paths=[.git/**,generated/**,vendor/**,build/**,dist/**]
+@mod protocol-docs kind=docs owns=[aicp-semantics,acs-syntax,adoption-guidance] entry=[docs/specification/aicp-acs-specification.md,docs/adoption/adoption-guide.md] test=[] evidence=[docs/specification/aicp-acs-specification.md,docs/adoption/adoption-guide.md]
+@mod checker kind=cli owns=[aicp-manifest-syntax-checking] entry=[checker.py] test=[] evidence=[checker.py]
+@mod agent-skill kind=docs owns=[portable-aicp-agent-workflow] entry=[skills/aicp/SKILL.md] test=[] evidence=[skills/aicp/SKILL.md]
+@resolver edit-protocol-docs target=mod.protocol-docs intent=edit go=[docs/specification/aicp-acs-specification.md,docs/adoption/adoption-guide.md] use=[search] verify=["python checker.py AICP.aicp"]
+@resolver edit-checker target=mod.checker intent=edit go=[checker.py] use=[search] verify=["python checker.py AICP.aicp"]
+@resolver edit-agent-skill target=mod.agent-skill intent=edit go=[skills/aicp/SKILL.md,docs/specification/aicp-acs-specification.md,docs/adoption/adoption-guide.md] use=[search] verify=["python checker.py AICP.aicp"]
