@@ -94,6 +94,7 @@ Recommended phases:
 Create a small `AICP.aicp` with:
 
 - `@aicp`
+- `@development`, `@entropy`, `@coupling`, `@deployment`, and `@modularity`
 - `@stack`
 - `@cmd`
 - `@agent`
@@ -322,10 +323,17 @@ Represent these with `@avoid`.
 
 ## 6. Minimum useful `AICP.aicp`
 
-A minimal manifest should look like this:
+A minimal AICP 0.4.0 manifest includes five indicator records alongside its
+header. Use the [indicator schema and measurement rules](../../skills/aicp/references/indicators.md)
+to populate all required fields and verify the evidence.
 
 ```text
-@aicp v=0.2.0 id=my-project kind=webapp summary="short project summary"
+@aicp v=0.4.0 id=my-project kind=webapp summary="short project summary"
+@development as_of=2026-05-25 cross_module_change_share_30d=unknown line_coverage=unknown evidence="Illustrative project snapshot" reason="Cross-module change history and coverage report are unavailable"
+@entropy change_entropy_30d=unknown module_size_entropy=unknown evidence="Illustrative project snapshot" reason="Path touches and module line counts are unavailable"
+@coupling module_edges=unknown module_density=unknown cyclic_module_share=unknown max_fan_out=unknown evidence="Illustrative project snapshot" reason="Module dependency graph is unavailable"
+@deployment runtime_components=unknown deployable_units=unknown independent_unit_share=unknown cross_process_component_share=unknown evidence="Illustrative project snapshot" reason="Runtime, release, and interaction evidence is unavailable"
+@modularity modules=unknown largest_module_share=unknown boundary_crossing_share=unknown evidence="Illustrative project snapshot" reason="Source partition, line counts, and file dependency graph are unavailable"
 @stack lang=[ts] runtime=[node] package=[package.json]
 
 @cmd setup "pnpm install"
@@ -354,7 +362,7 @@ Small and correct beats large and fictional.
 Defines the manifest identity.
 
 ```text
-@aicp v=0.2.0 id=my-project kind=webapp summary="short project summary"
+@aicp v=0.4.0 id=my-project kind=webapp summary="short project summary"
 ```
 
 Required fields:
@@ -586,7 +594,7 @@ Do not make the first manifest noisy with full typing everywhere unless the goal
 
 A generated `AICP.aicp` is acceptable when:
 
-- it has exactly one `@aicp` record;
+- it has exactly one `@aicp` and one of each mandatory indicator record;
 - every major module has `kind`, `owns`, and `entry`;
 - important claims point to real files or known refs;
 - commands are grounded in package/build files;
@@ -674,7 +682,8 @@ After generating `AICP.aicp`, review it with this checklist.
 
 ### Structure
 
-- [ ] Exactly one `@aicp` exists.
+- [ ] Exactly one `@aicp` and one of each mandatory indicator record exist.
+- [ ] Indicator fields, evidence, and any reasons for `unknown` or `na` are verified.
 - [ ] Project `id` is stable and lowercase.
 - [ ] Project `kind` is reasonable.
 - [ ] `@stack` matches real files.

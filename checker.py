@@ -2,6 +2,8 @@ import argparse
 import re
 import sys
 from dataclasses import dataclass
+from datetime import date
+from decimal import Decimal
 
 ATOM_RE = re.compile(r"^[A-Za-z0-9_.:/@+\-*]+$")
 PATH_RE = re.compile(r"^[^\s\x00]+$")
@@ -12,6 +14,25 @@ TYPE_NAMES = {
     "atom", "id", "nsid", "string", "text", "int", "float", "bool", "enum",
     "list", "set", "pair", "map", "path", "glob", "uri", "ref", "semver",
     "date", "datetime", "duration", "range", "regex", "hash"
+}
+INDICATOR_FIELDS = {
+    "development": {
+        "as_of": "date", "cross_module_change_share_30d": "ratio",
+        "line_coverage": "ratio",
+    },
+    "entropy": {"change_entropy_30d": "ratio", "module_size_entropy": "ratio"},
+    "coupling": {
+        "module_edges": "int", "module_density": "ratio",
+        "cyclic_module_share": "ratio", "max_fan_out": "int",
+    },
+    "deployment": {
+        "runtime_components": "int", "deployable_units": "int",
+        "independent_unit_share": "ratio", "cross_process_component_share": "ratio",
+    },
+    "modularity": {
+        "modules": "int", "largest_module_share": "ratio",
+        "boundary_crossing_share": "ratio",
+    },
 }
 
 @dataclass
@@ -586,9 +607,13 @@ class AICPChecker:
             return False
 
     def check_global(self):
-        aicp = [r for r in self.records if r.directive == "aicp"]
-        if len(aicp) != 1:
-            self.error(1, 1, f"expected exactly one @aicp record, found {len(aicp)}")
+        for directive in ("aicp", *INDICATOR_FIELDS):
+            records = [r for r in self.records if r.directive == directive]
+            if len(records) != 1:
+                self.error(1, 1, f"expected exactly one @{directive} record, found {len(records)}")
+            if directive in INDICATOR_FIELDS:
+                for record in records:
+                    self.check_indicators(record)
 
         seen = set()
         for r in self.records:
@@ -598,6 +623,56 @@ class AICPChecker:
             if key in seen:
                 self.error(r.line, 1, f"duplicate @{r.directive} id: {r.positionals[0]}")
             seen.add(key)
+
+    def check_indicators(self, record):
+        if record.positionals:
+            self.error(record.line, 1, f"@{record.directive} takes no positional values")
+
+        schema = {"evidence": "string", **INDICATOR_FIELDS[record.directive]}
+        needs_reason = False
+        for field, kind in schema.items():
+            raw = record.fields.get(field)
+            if raw is None:
+                self.error(record.line, 1, f"@{record.directive} requires {field}")
+                continue
+            typed = self.split_typed_value(raw)
+            if typed in (("enum", "unknown"), ("enum", "na")):
+                raw = typed[1]
+            if kind not in {"string", "date"} and raw in {"unknown", "na"}:
+                needs_reason = True
+                continue
+            if not self.valid_indicator_value(raw, kind):
+                self.error(record.line, 1, f"@{record.directive} invalid {field}: {raw}")
+
+        reason = record.fields.get("reason")
+        if needs_reason and reason is None:
+            self.error(record.line, 1, f"@{record.directive} requires reason for unknown or na")
+        if reason is not None and not self.valid_indicator_value(reason, "string"):
+            self.error(record.line, 1, f"@{record.directive} invalid reason: {reason}")
+
+    def valid_indicator_value(self, raw, kind):
+        types = {"ratio": {"float", "int"}}
+        typed = self.split_typed_value(raw)
+        if typed:
+            value_type, raw = typed
+            if value_type not in types.get(kind, {kind}):
+                return False
+            if value_type == "int" and "." in raw:
+                return False
+
+        if kind == "string":
+            return self.valid_string(raw) and bool(raw[1:-1].strip())
+        if kind == "date":
+            if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", raw):
+                return False
+            try:
+                date.fromisoformat(raw)
+            except ValueError:
+                return False
+            return True
+        if kind == "int":
+            return bool(re.fullmatch(r"[0-9]+", raw))
+        return bool(re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", raw)) and Decimal(raw) <= 1
 
 
 def main():

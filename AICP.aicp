@@ -1,11 +1,17 @@
-@aicp v=0.3.0 id=ai-context-protocol kind=specification summary="AICP and ACS protocol documentation with a Python manifest checker"
+@aicp v=0.4.0 id=ai-context-protocol kind=specification summary="AICP and ACS protocol documentation with a Python manifest checker"
+@development as_of=2026-12-02 cross_module_change_share_30d=na line_coverage=unknown evidence="Non-merge Git history reachable from 6eb1ed124f2c8d967c7f417deabadf1968448cbb, UTC committer dates, production source maps checker.py to checker, 0 cross-module commits out of 0 eligible commits" reason="No commits touched production source in the window. No executable-line coverage report for checker.py."
+@entropy change_entropy_30d=0.976 module_size_entropy=0 evidence="Git name-only diff at 6eb1ed124f2c8d967c7f417deabadf1968448cbb over the same window, no rename detection, exclude AICP.aicp, seven touches across six paths. Working tree production code is one module in checker.py."
+@coupling module_edges=0 module_density=na cyclic_module_share=0 max_fan_out=0 evidence="Working tree checker.py imports only Python standard library modules" reason="module_density has no eligible module pair with one source module"
+@deployment runtime_components=1 deployable_units=1 independent_unit_share=1 cross_process_component_share=0 evidence="Working tree checker.py is a standalone Python CLI with one entrypoint and no runtime peers"
+@modularity modules=1 largest_module_share=1 boundary_crossing_share=na evidence="Working tree checker.py owns all first-party production source, with no local file dependency edges" reason="boundary_crossing_share has no file dependency edges"
 @stack lang=[python,markdown] runtime=[python] package=[]
 @cmd check "python checker.py AICP.aicp"
+@cmd test "python test_checker.py"
 @agent read=[@aicp,@stack,@mod,@surface,@contract,@flow,@inv,@resolver,@task] verify=true update_on_arch_change=true mode=guided
 @avoid paths=[.git/**,generated/**,vendor/**,build/**,dist/**]
 @mod protocol-docs kind=docs owns=[aicp-semantics,acs-syntax,adoption-guidance] entry=[README.md,docs/specification/aicp-acs-specification.md,docs/adoption/adoption-guide.md] test=[] evidence=[README.md,docs/specification/aicp-acs-specification.md,docs/adoption/adoption-guide.md]
-@mod checker kind=cli owns=[aicp-manifest-syntax-checking] entry=[checker.py] test=[] evidence=[checker.py]
-@mod agent-skill kind=docs owns=[portable-aicp-agent-workflow] entry=[skills/aicp/SKILL.md] test=[] evidence=[skills/aicp/SKILL.md]
+@mod checker kind=cli owns=[aicp-manifest-syntax-checking,aicp-indicator-schema-checking] entry=[checker.py] test=[test_checker.py] evidence=[checker.py]
+@mod agent-skill kind=docs owns=[portable-aicp-agent-workflow] entry=[skills/aicp/SKILL.md] test=[] evidence=[skills/aicp/SKILL.md,skills/aicp/references/indicators.md]
 @resolver edit-protocol-docs target=mod.protocol-docs intent=edit go=[README.md,docs/specification/aicp-acs-specification.md,docs/adoption/adoption-guide.md] use=[search] verify=["python checker.py AICP.aicp"]
-@resolver edit-checker target=mod.checker intent=edit go=[checker.py] use=[search] verify=["python checker.py AICP.aicp"]
-@resolver edit-agent-skill target=mod.agent-skill intent=edit go=[skills/aicp/SKILL.md,README.md,docs/specification/aicp-acs-specification.md,docs/adoption/adoption-guide.md] use=[search] verify=["python checker.py AICP.aicp"]
+@resolver edit-checker target=mod.checker intent=edit go=[checker.py,test_checker.py] use=[search,tests] verify=["python checker.py AICP.aicp","python test_checker.py"]
+@resolver edit-agent-skill target=mod.agent-skill intent=edit go=[skills/aicp/SKILL.md,skills/aicp/references/indicators.md,README.md,docs/specification/aicp-acs-specification.md,docs/adoption/adoption-guide.md] use=[search] verify=["python checker.py AICP.aicp"]

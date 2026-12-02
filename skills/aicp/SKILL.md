@@ -20,7 +20,7 @@ For the full protocol and adoption details, consult the repository's `docs/speci
 ## Work modes
 
 - **Existing task:** Follow the verified resolver. If none applies, use the relevant module entry, surface evidence, contract source, invariant evidence, or task touch paths, then inspect only the smallest needed scope.
-- **Initialize:** If no AICP manifest exists and repository instructions do not forbid it, inspect high-signal root files, architecture docs, source entrypoints, and tests. Create a compact, truthful root `AICP.aicp`; do not infer unsupported architecture, commands, paths, ownership, or invariants. Mark genuine uncertainty or omit the claim.
+- **Initialize:** If no AICP manifest exists and repository instructions do not forbid it, inspect high-signal root files, architecture docs, source entrypoints, and tests. Create a compact, truthful root `AICP.aicp`; do not infer unsupported architecture, commands, paths, ownership, or invariants. Use the indicator schema for mandatory measurements and mark uncertainty in optional claims.
 - **Review / validate:** Check syntax and canonical manifest rules, then verify references, paths, ownership, evidence, resolver routes, avoid rules, and declared commands against the repository. Report stale, unsupported, or unresolved claims distinctly; do not silently repair in a read-only request.
 - **Update:** Change only evidence-backed records needed for the requested work. Update AICP in the same change when architecture, module ownership, callable surfaces, contracts, flows, invariants, risks, dependencies, commands, artifacts, or active tasks change.
 
@@ -34,3 +34,16 @@ For the full protocol and adoption details, consult the repository's `docs/speci
 ## ACS discipline
 
 Follow the repository's AICP version and checker. Use one canonical `@aicp` record in a single-file manifest. Ensure every `@mod` declares `kind`, `owns`, and `entry`; every `@surface` declares `owner`, `kind`, and `visibility`; every `@resolver` declares `target` and `intent`; and every `@inv` declares `scope` and `rule`. Critical invariants need evidence or enforcement. Resolver `go` paths must exist unless deliberately marked `future:`, `external:`, or `generated:`. Do not treat a syntactically valid manifest as evidence that its claims are true.
+
+## Mandatory indicators
+
+AICP 0.4.0 requires exactly one `@development`, `@entropy`, `@coupling`,
+`@deployment`, and `@modularity` alongside the canonical `@aicp`. Read the
+[indicator reference](references/indicators.md) when initializing, migrating,
+reviewing, validating, or updating indicator records. It defines required
+fields, formulas, measurement inputs, and update triggers. Use the share of
+recent production commits crossing module boundaries in `@development`. Record an
+`evidence` field on each entry. For required measurements that cannot be
+established or do not apply, use `unknown` or `na` and explain each in
+`reason`. Verify evidence and recalculate affected values when their inputs
+change.
