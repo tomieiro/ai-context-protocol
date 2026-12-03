@@ -35,9 +35,9 @@ For the full protocol and adoption details, consult the repository's `docs/speci
 
 Follow the repository's AICP version and checker. Use one canonical `@aicp` record in a single-file manifest. Ensure every `@mod` declares `kind`, `owns`, and `entry`; every `@surface` declares `owner`, `kind`, and `visibility`; every `@resolver` declares `target` and `intent`; and every `@inv` declares `scope` and `rule`. Critical invariants need evidence or enforcement. Resolver `go` paths must exist unless deliberately marked `future:`, `external:`, or `generated:`. Do not treat a syntactically valid manifest as evidence that its claims are true.
 
-## Mandatory indicators
+## Mandatory and custom indicators
 
-AICP 0.5.0 requires exactly one `@development`, `@entropy`, `@coupling`,
+AICP 0.6.0 requires exactly one `@development`, `@entropy`, `@coupling`,
 `@deployment`, and `@modularity` alongside the canonical `@aicp`. Read the
 [indicator reference](references/indicators.md) when initializing, migrating,
 reviewing, validating, or updating indicator records. It defines required
@@ -48,3 +48,8 @@ field on each entry. For required measurements that cannot be
 established or do not apply, use `unknown` or `na` and explain each in
 `reason`. Verify evidence and recalculate affected values when their inputs
 change.
+
+Record complexity, duplication, debt, and code smells in `@development`,
+instability in `@coupling`, and LCOM4 cohesion and architecture violations
+in `@modularity`. Use optional `@custom` entries for project-defined
+metrics and follow the same evidence and uncertainty rules.

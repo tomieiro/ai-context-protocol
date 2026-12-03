@@ -19,11 +19,15 @@ INDICATOR_FIELDS = {
     "development": {
         "as_of": "date", "cross_module_change_share_30d": "ratio",
         "line_coverage": "ratio", "test_construct_validity_share": "ratio",
+        "cyclomatic_complexity_p95": "positive_int", "cognitive_complexity_p95": "int",
+        "code_duplication_share": "ratio", "technical_debt_minutes": "int",
+        "code_smell_density": "nonnegative",
     },
     "entropy": {"change_entropy_30d": "ratio", "module_size_entropy": "ratio"},
     "coupling": {
         "module_edges": "int", "module_density": "ratio",
         "cyclic_module_share": "ratio", "max_fan_out": "int",
+        "instability_index_p95": "ratio",
     },
     "deployment": {
         "runtime_components": "int", "deployable_units": "int",
@@ -33,8 +37,10 @@ INDICATOR_FIELDS = {
     "modularity": {
         "modules": "int", "largest_module_share": "ratio",
         "boundary_crossing_share": "ratio",
+        "lcom4_mean": "at_least_one", "architecture_violations": "int",
     },
 }
+CUSTOM_FIELDS = {"value": "number", "unit": "string", "definition": "string"}
 
 @dataclass
 class Error:
@@ -614,10 +620,16 @@ class AICPChecker:
                 self.error(1, 1, f"expected exactly one @{directive} record, found {len(records)}")
             if directive in INDICATOR_FIELDS:
                 for record in records:
-                    self.check_indicators(record)
+                    if record.positionals:
+                        self.error(record.line, 1, f"@{directive} takes no positional values")
+                    self.check_indicators(record, INDICATOR_FIELDS[directive])
 
         seen = set()
         for r in self.records:
+            if r.directive == "custom":
+                if len(r.positionals) != 1 or not re.fullmatch(r"[a-z][a-z0-9_-]*", r.positionals[0]):
+                    self.error(r.line, 1, "@custom requires one lowercase metric id")
+                self.check_indicators(r, CUSTOM_FIELDS)
             if not r.positionals:
                 continue
             key = (r.directive, r.positionals[0])
@@ -625,11 +637,8 @@ class AICPChecker:
                 self.error(r.line, 1, f"duplicate @{r.directive} id: {r.positionals[0]}")
             seen.add(key)
 
-    def check_indicators(self, record):
-        if record.positionals:
-            self.error(record.line, 1, f"@{record.directive} takes no positional values")
-
-        schema = {"evidence": "string", **INDICATOR_FIELDS[record.directive]}
+    def check_indicators(self, record, fields):
+        schema = {"evidence": "string", **fields}
         needs_reason = False
         for field, kind in schema.items():
             raw = record.fields.get(field)
@@ -652,7 +661,11 @@ class AICPChecker:
             self.error(record.line, 1, f"@{record.directive} invalid reason: {reason}")
 
     def valid_indicator_value(self, raw, kind):
-        types = {"ratio": {"float", "int"}}
+        types = {
+            "ratio": {"float", "int"}, "nonnegative": {"float", "int"},
+            "at_least_one": {"float", "int"},
+            "number": {"float", "int"}, "positive_int": {"int"},
+        }
         typed = self.split_typed_value(raw)
         if typed:
             value_type, raw = typed
@@ -671,9 +684,16 @@ class AICPChecker:
             except ValueError:
                 return False
             return True
-        if kind == "int":
-            return bool(re.fullmatch(r"[0-9]+", raw))
-        return bool(re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", raw)) and Decimal(raw) <= 1
+        if kind in {"int", "positive_int"}:
+            return bool(re.fullmatch(r"[0-9]+", raw)) and (kind == "int" or Decimal(raw) >= 1)
+        pattern = r"[+-]?[0-9]+(?:\.[0-9]+)?" if kind == "number" else r"[0-9]+(?:\.[0-9]+)?"
+        if not re.fullmatch(pattern, raw):
+            return False
+        if kind == "ratio":
+            return Decimal(raw) <= 1
+        if kind == "at_least_one":
+            return Decimal(raw) >= 1
+        return True
 
 
 def main():

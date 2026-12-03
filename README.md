@@ -103,7 +103,7 @@ AICP describes a project as a set of semantic records.
 Record excerpt:
 
 ```aicp
-@aicp v=semver:0.5.0 id=store-platform kind=webapp summary="ecommerce platform with catalog checkout and admin"
+@aicp v=semver:0.6.0 id=store-platform kind=webapp summary="ecommerce platform with catalog checkout and admin"
 
 @mod catalog kind=core owns=[products,categories,prices] entry=[services/api/src/catalog] risk=[data-loss,performance] test=[services/api/tests/catalog]
 
@@ -171,6 +171,7 @@ Each line is a semantic record. The directive at the beginning defines the recor
 @dep        important dependency
 @artifact   generated or consumed artifact
 @metric     success or validation metric
+@custom     optional project-defined numeric indicator
 @policy     operational or technical policy
 @external   external system
 @env        environment
@@ -551,7 +552,7 @@ A severe invariant without evidence is weak. A critical invariant should point t
 
 ## Required Indicator Records
 
-AICP 0.5.0 requires exactly one `@aicp` and one of each of
+AICP 0.6.0 requires exactly one `@aicp` and one of each of
 `@development`, `@entropy`, `@coupling`, `@deployment`, and `@modularity`.
 This requirement applies in all validation modes. Each indicator record
 requires all of its fields and evidence. Use `unknown` for insufficient
@@ -559,24 +560,26 @@ evidence and `na` for inapplicable measurements, with an explicit reason.
 
 The [indicator schema and measurement rules](skills/aicp/references/indicators.md)
 define the fields, types, ranges, formulas, and evidence. To migrate an older
-manifest, add the five records, update `@aicp.v` to 0.5.0, and run
+manifest, add the five records, update `@aicp.v` to 0.6.0, and run
 `python checker.py AICP.aicp`. The checker enforces the schema for every input
-manifest, including manifests that still declare older versions. For a 0.4.0
-manifest that already has the five records, add `ci_cd_unit_share` to
-`@deployment` and `test_construct_validity_share` to `@development`, with
-evidence for both.
+manifest, including manifests that still declare older versions. In 0.6.0,
+`@development` adds complexity, duplication, debt, and smell density,
+`@coupling` adds instability, and `@modularity` adds cohesion and architecture
+violations. Add the new fields and their evidence when migrating from 0.5.0.
+Projects can also declare optional `@custom` metrics with a unique ID,
+value, unit, definition, and evidence.
 
 ## Minimal Example
 
 A small repository can start with a single `AICP.aicp` file:
 
 ```aicp
-@aicp v=0.5.0 id=my-project kind=webapp summary="small web application"
-@development as_of=2026-05-25 cross_module_change_share_30d=unknown line_coverage=unknown test_construct_validity_share=unknown evidence="Illustrative project snapshot" reason="Change history, coverage report, and test construct audit are unavailable"
+@aicp v=0.6.0 id=my-project kind=webapp summary="small web application"
+@development as_of=2026-05-25 cross_module_change_share_30d=unknown line_coverage=unknown test_construct_validity_share=unknown cyclomatic_complexity_p95=unknown cognitive_complexity_p95=unknown code_duplication_share=unknown technical_debt_minutes=unknown code_smell_density=unknown evidence="Illustrative project snapshot" reason="Change history, coverage, test construct audit, and code quality scans are unavailable"
 @entropy change_entropy_30d=unknown module_size_entropy=unknown evidence="Illustrative project snapshot" reason="Path touches and module line counts are unavailable"
-@coupling module_edges=unknown module_density=unknown cyclic_module_share=unknown max_fan_out=unknown evidence="Illustrative project snapshot" reason="Module dependency graph is unavailable"
+@coupling module_edges=unknown module_density=unknown cyclic_module_share=unknown max_fan_out=unknown instability_index_p95=unknown evidence="Illustrative project snapshot" reason="Module dependency graph is unavailable"
 @deployment runtime_components=unknown deployable_units=unknown independent_unit_share=unknown cross_process_component_share=unknown ci_cd_unit_share=unknown evidence="Illustrative project snapshot" reason="Runtime, release, interaction, and CI/CD evidence is unavailable"
-@modularity modules=unknown largest_module_share=unknown boundary_crossing_share=unknown evidence="Illustrative project snapshot" reason="Source partition, line counts, and file dependency graph are unavailable"
+@modularity modules=unknown largest_module_share=unknown boundary_crossing_share=unknown lcom4_mean=unknown architecture_violations=unknown evidence="Illustrative project snapshot" reason="Source partition, file dependency graph, class analysis, and architecture audit are unavailable"
 
 @stack lang=[ts] runtime=[node,postgres,docker]
 
@@ -906,12 +909,14 @@ Reference everything else.
 ## Larger Example
 
 ```aicp
-@aicp v=semver:0.5.0 id=realtextil-ecommerce kind=webapp summary="ecommerce replacing institutional portfolio" updated_at=datetime:2026-05-25T10:30:00-03:00
-@development as_of=2026-05-25 cross_module_change_share_30d=unknown line_coverage=unknown test_construct_validity_share=unknown evidence="Illustrative project snapshot" reason="Change history, coverage report, and test construct audit are unavailable"
+@aicp v=semver:0.6.0 id=realtextil-ecommerce kind=webapp summary="ecommerce replacing institutional portfolio" updated_at=datetime:2026-05-25T10:30:00-03:00
+@development as_of=2026-05-25 cross_module_change_share_30d=unknown line_coverage=unknown test_construct_validity_share=unknown cyclomatic_complexity_p95=unknown cognitive_complexity_p95=unknown code_duplication_share=unknown technical_debt_minutes=unknown code_smell_density=unknown evidence="Illustrative project snapshot" reason="Change history, coverage, test construct audit, and code quality scans are unavailable"
 @entropy change_entropy_30d=unknown module_size_entropy=unknown evidence="Illustrative project snapshot" reason="Path touches and module line counts are unavailable"
-@coupling module_edges=unknown module_density=unknown cyclic_module_share=unknown max_fan_out=unknown evidence="Illustrative project snapshot" reason="Module dependency graph is unavailable"
+@coupling module_edges=unknown module_density=unknown cyclic_module_share=unknown max_fan_out=unknown instability_index_p95=unknown evidence="Illustrative project snapshot" reason="Module dependency graph is unavailable"
 @deployment runtime_components=unknown deployable_units=unknown independent_unit_share=unknown cross_process_component_share=unknown ci_cd_unit_share=unknown evidence="Illustrative project snapshot" reason="Runtime, release, interaction, and CI/CD evidence is unavailable"
-@modularity modules=unknown largest_module_share=unknown boundary_crossing_share=unknown evidence="Illustrative project snapshot" reason="Source partition, line counts, and file dependency graph are unavailable"
+@modularity modules=unknown largest_module_share=unknown boundary_crossing_share=unknown lcom4_mean=unknown architecture_violations=unknown evidence="Illustrative project snapshot" reason="Source partition, file dependency graph, class analysis, and architecture audit are unavailable"
+
+@custom checkout-latency-p95 value=unknown unit="ms" definition="P95 checkout API response time during peak traffic" evidence="Illustrative checkout API snapshot" reason="Latency logs are unavailable"
 
 @stack lang=[ts,js] runtime=[node,postgres,redis,docker] infra=[docker-compose,nginx] package=[package.json] lock=[pnpm-lock.yaml]
 

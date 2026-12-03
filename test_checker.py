@@ -8,13 +8,22 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 MANIFEST = """\
-@aicp v=0.5.0 id=sample kind=cli
-@development as_of=2026-12-02 cross_module_change_share_30d=0.20 line_coverage=unknown test_construct_validity_share=0.75 evidence="Git history, 8 of 40 eligible commits. Behavioral review, 18 of 24 audited scenarios." reason="No coverage report"
+@aicp v=0.6.0 id=sample kind=cli
+@development as_of=2026-12-02 cross_module_change_share_30d=0.20 line_coverage=unknown test_construct_validity_share=0.75 cyclomatic_complexity_p95=12 cognitive_complexity_p95=9 code_duplication_share=0.08 technical_debt_minutes=120 code_smell_density=4.5 evidence="Git history, 8 of 40 eligible commits. Behavioral review, 18 of 24 audited scenarios." reason="No coverage report"
 @entropy change_entropy_30d=0.75 module_size_entropy=0 evidence="Git history and source lines"
-@coupling module_edges=0 module_density=na cyclic_module_share=0 max_fan_out=0 evidence="Source imports" reason="Only one source module"
+@coupling module_edges=0 module_density=na cyclic_module_share=0 max_fan_out=0 instability_index_p95=na evidence="Source imports" reason="Only one source module"
 @deployment runtime_components=4 deployable_units=4 independent_unit_share=1 cross_process_component_share=0 ci_cd_unit_share=0.75 evidence="Release configuration and CI/CD jobs for 3 of 4 units"
-@modularity modules=1 largest_module_share=1 boundary_crossing_share=na evidence="Source files" reason="No dependency edges"
+@modularity modules=1 largest_module_share=1 boundary_crossing_share=na lcom4_mean=1.25 architecture_violations=0 evidence="Source files" reason="No dependency edges"
 """
+CUSTOM = '@custom delta value=float:-1.25 unit="ms" definition="Current minus baseline" evidence="Benchmark report"\n'
+NEW_FIELDS = {
+    "development": (
+        "cyclomatic_complexity_p95", "cognitive_complexity_p95",
+        "code_duplication_share", "technical_debt_minutes", "code_smell_density",
+    ),
+    "coupling": ("instability_index_p95",),
+    "modularity": ("lcom4_mean", "architecture_violations"),
+}
 
 
 class IndicatorSchemaTest(unittest.TestCase):
@@ -28,6 +37,13 @@ class IndicatorSchemaTest(unittest.TestCase):
                 (manifest.replace(record, ""), f"expected exactly one @{directive} record"),
                 (manifest + record, f"expected exactly one @{directive} record"),
             ])
+
+        for directive, fields in NEW_FIELDS.items():
+            for field in fields:
+                cases.append((
+                    re.sub(rf" {field}=\S+", "", manifest),
+                    f"@{directive} requires {field}",
+                ))
 
         cases.extend([
             (manifest.replace("cross_module_change_share_30d=0.20", "commits_30d=40 active_days_30d=8"),
@@ -52,6 +68,19 @@ class IndicatorSchemaTest(unittest.TestCase):
             (re.sub(r' reason="[^"]*"', "", manifest),
              "@development requires reason for unknown or na"),
             (manifest.replace("largest_module_share=1", "largest_module_share=float:1.0"), None),
+            (manifest.replace("cyclomatic_complexity_p95=12", "cyclomatic_complexity_p95=0"),
+             "invalid cyclomatic_complexity_p95"),
+            (manifest.replace("code_duplication_share=0.08", "code_duplication_share=1.08"),
+             "invalid code_duplication_share"),
+            (manifest.replace("lcom4_mean=1.25", "lcom4_mean=0.75"), "invalid lcom4_mean"),
+            (manifest + CUSTOM, None),
+            (manifest + CUSTOM + CUSTOM.replace("custom delta", "custom other"), None),
+            (manifest + CUSTOM + CUSTOM, "duplicate @custom id: delta"),
+            (manifest + CUSTOM.replace("custom delta", "custom"), "@custom requires one lowercase metric id"),
+            (manifest + CUSTOM.replace(' unit="ms"', ""), "@custom requires unit"),
+            (manifest + CUSTOM.replace("float:-1.25", "pending"), "@custom invalid value"),
+            (manifest + CUSTOM.replace("float:-1.25", "unknown"), "@custom requires reason"),
+            (manifest + CUSTOM.replace("float:-1.25", "unknown").rstrip() + ' reason="Report pending"\n', None),
         ])
 
         with tempfile.TemporaryDirectory() as directory:
